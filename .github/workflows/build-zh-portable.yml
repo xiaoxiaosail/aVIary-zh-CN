@@ -29,7 +29,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Frontend: install, lint, test, build
+      - name: "Frontend - install, lint, test, build"
         working-directory: app
         run: |
           npm ci
@@ -37,7 +37,7 @@ jobs:
           npm test
           npm run build
 
-      - name: Tauri: build portable exe (no installer, no bundle)
+      - name: "Tauri - build portable exe (no installer, no bundle)"
         working-directory: app
         run: npx tauri build --no-bundle
 
