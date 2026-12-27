@@ -268,7 +268,9 @@
     "about": "About",
     "disclaimer": "Not affiliated with Rockstar Games or Take-Two Interactive. Contains no game files. Use only your own legally obtained copy.",
     "openSource": "aVIary is free and open source (MIT).",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "zhBuild": "Chinese portable build · does not follow the official auto-update",
+    "zhBuildHint": "When the app updates, download the new Chinese aviary.exe and overwrite this file. Your settings and mods stay."
   },
   "dialogs": {
     "depTitle": "A helper program is needed",

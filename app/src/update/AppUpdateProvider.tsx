@@ -9,6 +9,13 @@ const EVERY_MS = 6 * 60 * 60 * 1000
 const DISMISS_KEY = 'aviary.update.dismissed'
 
 /**
+ * 简体中文便携版：不跟随官方自动更新。
+ * 官方更新包是英文版，自动安装会把汉化的 aviary.exe 整体覆盖掉；
+ * 主程序有新版本时，重新下载汉化版 aviary.exe 直接覆盖本文件即可，设置和模组都不受影响。
+ */
+const LOCAL_ZH_BUILD = true
+
+/**
  * Looks for a newer AVIary on GitHub Releases (the signed `latest.json` the updater plugin reads)
  * and installs it on request. Automatic checks stay silent on failure: no internet or no release
  * yet is not something to bother the player with. A check the user starts shows its error.
@@ -22,6 +29,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
   const busy = useRef(false)
 
   const run = useCallback(async (manual: boolean) => {
+    if (LOCAL_ZH_BUILD) return
     if (busy.current) return
     busy.current = true
     if (manual) {
@@ -43,6 +51,7 @@ export function AppUpdateProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    if (LOCAL_ZH_BUILD) return
     const first = window.setTimeout(() => void run(false), FIRST_CHECK_MS)
     const every = window.setInterval(() => void run(false), EVERY_MS)
     return () => {

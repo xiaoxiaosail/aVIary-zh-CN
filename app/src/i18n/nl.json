@@ -268,7 +268,9 @@
     "about": "Over",
     "disclaimer": "Niet verbonden aan Rockstar Games of Take-Two Interactive. Bevat geen spelbestanden. Gebruik alleen je eigen, legaal verkregen exemplaar.",
     "openSource": "aVIary is gratis en open source (MIT).",
-    "appearance": "Weergave"
+    "appearance": "Weergave",
+    "zhBuild": "Chinese draagbare versie · volgt de officiële automatische updates niet",
+    "zhBuildHint": "Bij een nieuwe versie: download de nieuwe Chinese aviary.exe en overschrijf dit bestand. Je instellingen en mods blijven behouden."
   },
   "dialogs": {
     "depTitle": "Er is een hulpprogramma nodig",

@@ -1,0 +1,91 @@
+name: Build zh-CN portable exe
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*-zh*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-zh-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Frontend: install, lint, test, build
+        working-directory: app
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Tauri: build portable exe (no installer, no bundle)
+        working-directory: app
+        run: npx tauri build --no-bundle
+
+      - name: Collect portable exe + sha256
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = 'target/release/aviary.exe'
+          if (-not (Test-Path $src)) { throw "not found: $src" }
+          $version = (Get-Content 'app/package.json' -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force out | Out-Null
+          $name = "aVIary_${version}_zh-CN_portable.exe"
+          Copy-Item $src "out/$name"
+          $hash = (Get-FileHash "out/$name" -Algorithm SHA256).Hash.ToLower()
+          "$hash *$name" | Set-Content 'out/SHA256SUMS.txt' -Encoding ascii
+          $size = [math]::Round((Get-Item "out/$name").Length / 1MB, 2)
+          @(
+            '### aVIary 简体中文便携版',
+            "- 文件：$name",
+            "- 大小：$size MB",
+            "- SHA-256：$hash",
+            '- 用法：关闭 aVIary 后，用它覆盖旧的 aviary.exe 即可；设置和模组都在 %LOCALAPPDATA%\aviary，不受影响。'
+          ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aVIary-zh-CN-portable
+          path: out/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ github.ref_name }}"
+          $notes = @(
+            'aVIary 简体中文便携版（非官方汉化，基于 CrumbleCode/aVIary 同版本源码构建）。',
+            '',
+            '- 单文件便携版 `aviary.exe`，无需安装。',
+            '- 升级：关闭 aVIary 后，用新的汉化 `aviary.exe` 直接覆盖旧文件即可。',
+            '- 设置、模组库、缓存都在 `%LOCALAPPDATA%\aviary`，覆盖 exe 不受影响。',
+            '- 本版已停用官方自动更新（官方更新包是英文版），请以本仓库的汉化版为准。',
+            '- 模组名称、简介等来自官方签名列表，仍显示英文/荷兰文。'
+          ) -join "`n"
+          $notesFile = Join-Path $env:RUNNER_TEMP 'zh-release-notes.md'
+          Set-Content -LiteralPath $notesFile -Value $notes -Encoding utf8
+          $assets = Get-ChildItem out | ForEach-Object { $_.FullName }
+          & gh release create $tag $assets --title "aVIary ${tag} 简体中文便携版" --notes-file $notesFile

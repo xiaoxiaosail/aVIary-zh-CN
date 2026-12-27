@@ -8,7 +8,6 @@ import { Toggle } from '../components/Toggle'
 import { CommunitySettings } from '../components/Community'
 import { Dialog } from '../components/Dialog'
 import { keys } from '../hooks/data'
-import { useAppUpdate } from '../update/context'
 import { setLanguage, resolveLanguage } from '../i18n'
 import { bytes } from '../bytes'
 
@@ -105,6 +104,7 @@ export function Settings({ boot, onAddGame }: { boot: Boot; onAddGame: () => voi
             }
           >
             <option value="">{t('settings.languageSystem')}</option>
+            <option value="zh">简体中文</option>
             <option value="nl">Nederlands</option>
             <option value="en">English</option>
           </select>
@@ -226,30 +226,14 @@ function Sources() {
   )
 }
 
+// 简体中文便携版：官方更新包是英文版，自动安装会把汉化的 aviary.exe 覆盖掉，所以这里只显示说明，不检查更新。
 function Updates({ version }: { version: string }) {
   const { t } = useTranslation()
-  const u = useAppUpdate()
-  const working = u.phase === 'downloading' || u.phase === 'installing'
   return (
     <section className="panel">
       <h2>{t('settings.updates')}</h2>
-      <p className="muted">aVIary {version} · {t('appUpdate.auto')}</p>
-      {u.update ? (
-        <div className="row">
-          <span>{t('settings.updateReady', { version: u.update.version })}</span>
-          <button type="button" className="btn-primary" onClick={() => void u.install()} disabled={working}>
-            {working ? t('appUpdate.downloading') : t('settings.installUpdate')}
-          </button>
-        </div>
-      ) : (
-        <div className="row">
-          <button type="button" className="btn-secondary" onClick={() => void u.checkNow()} disabled={u.phase === 'checking'}>
-            {u.phase === 'checking' ? t('common.loading') : t('settings.checkUpdates')}
-          </button>
-          {u.phase === 'none' && <span>✓ {t('settings.upToDate')}</span>}
-        </div>
-      )}
-      {u.phase === 'error' && u.error && <ErrorBox error={{ kind: u.update ? 'download_corrupt' : 'network', detail: u.error }} compact />}
+      <p className="muted">aVIary {version} · {t('settings.zhBuild')}</p>
+      <p className="muted">{t('settings.zhBuildHint')}</p>
     </section>
   )
 }
